@@ -3,10 +3,10 @@ services:
     name: sena-api
     runtime: node
     plan: free
-    rootDir: apps/api
-    buildCommand: npm install && npm run prisma:generate && npm run build
-    preDeployCommand: npm run prisma:migrate:deploy
-    startCommand: npm run start:prod
+    rootDir: .
+    buildCommand: npm ci && npx turbo run build --filter=api
+    preDeployCommand: npx turbo run prisma:migrate:deploy --filter=api
+    startCommand: node apps/api/dist/main.js
     envVars:
       - key: NODE_ENV
         value: production
@@ -18,9 +18,9 @@ services:
           property: connectionString
       - key: DB_TARGET
         value: neon
-      - key: FRONTEND_URL
+      - key: WEB_URL
         sync: false
-      - key: ADMIN_URL
+      - key: GESTION_URL
         sync: false
       - key: STUDENT_APP_URL
         value: https://sena-kappa-steel.vercel.app/estudiante
@@ -28,18 +28,6 @@ services:
         sync: false
       - key: JWT_EXPIRES_IN
         value: 1d
-      - key: SMTP_HOST
-        sync: false
-      - key: SMTP_PORT
-        value: "587"
-      - key: SMTP_SECURE
-        value: "false"
-      - key: SMTP_USER
-        sync: false
-      - key: SMTP_PASSWORD
-        sync: false
-      - key: SMTP_FROM
-        sync: false
 
 databases:
   - name: sena-db

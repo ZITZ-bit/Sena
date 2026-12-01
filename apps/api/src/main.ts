@@ -8,8 +8,8 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   const allowedOrigins = [
-    process.env.FRONTEND_URL,
-    process.env.ADMIN_URL,
+    process.env.WEB_URL || process.env.FRONTEND_URL,
+    process.env.GESTION_URL || process.env.ADMIN_URL,
     'http://localhost:3005',
     'http://localhost:3001',
     'http://localhost:3003',
