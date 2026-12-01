@@ -1,5 +1,6 @@
 {
   "$schema": "openapi.vercel.sh/vercel.json",
+  "trailingSlash": false,
   "services": {
     "gestion-administrador": {
       "root": ".",

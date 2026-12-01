@@ -4,6 +4,7 @@ export const API_URL =
 async function request(path: string, init?: RequestInit) {
   const res = await fetch(`${API_URL}${path}`, {
     headers: { "Content-Type": "application/json" },
+    credentials: "include",
     ...init,
     cache: "no-store",
   });

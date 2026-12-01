@@ -12,8 +12,16 @@ export function useUsuario() {
   const [cargando, setCargando] = useState(true);
 
   useEffect(() => {
-    setUsuario(getSession());
-    setCargando(false);
+    let active = true;
+    getSession().then((usuario) => {
+      if (active) {
+        setUsuario(usuario);
+        setCargando(false);
+      }
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   return { usuario, setUsuario, cargando };

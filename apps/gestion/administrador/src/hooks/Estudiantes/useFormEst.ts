@@ -45,8 +45,8 @@ export function useFormEst() {
     const cargarDatos = async () => {
       try {
         const [carrerasRes, semestresRes] = await Promise.allSettled([
-          fetch(`${API_URL}/carreras`),
-          fetch(`${API_URL}/semestres`),
+          fetch(`${API_URL}/carreras`, { credentials: "include" }),
+          fetch(`${API_URL}/semestres`, { credentials: "include" }),
         ]);
 
         if (carrerasRes.status === "fulfilled" && carrerasRes.value.ok) {
@@ -144,6 +144,8 @@ export function useFormEst() {
           headers: {
             "Content-Type": "application/json",
           },
+
+          credentials: "include",
 
           body: JSON.stringify(payload),
         }

@@ -2,6 +2,7 @@
 
 import "boxicons/css/boxicons.min.css";
 import { clearSession } from "@sena/auth";
+import { loginUrl } from "@/lib/urls";
 
 interface NavbarProps {
   onSelect: (section: string) => void;
@@ -13,7 +14,7 @@ const portalUrl =
 function NavBar({ onSelect }: NavbarProps ) {
   const logout = () => {
     clearSession();
-    window.location.assign("/estudiante/");
+    window.location.assign(loginUrl);
   };
 
   return (

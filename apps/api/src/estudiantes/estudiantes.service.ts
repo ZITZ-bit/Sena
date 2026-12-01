@@ -69,7 +69,10 @@ export class EstudiantesService {
         throw new Error('STUDENT_APP_URL must use HTTP or HTTPS.');
       }
 
-      studentAppUrl.pathname = '/ui/ActivarCuenta';
+      // Conservar el basePath (p. ej. /estudiante) definido en STUDENT_APP_URL
+      // y añadir la ruta interna de activación.
+      const basePath = studentAppUrl.pathname.replace(/\/+$/, '');
+      studentAppUrl.pathname = `${basePath}/ui/ActivarCuenta`;
       studentAppUrl.search = '';
       studentAppUrl.hash = '';
       studentAppUrl.searchParams.set('token', rawToken);

@@ -34,6 +34,7 @@ export function useFormProf() {
         headers: {
           "Content-Type": "application/json",
         },
+        credentials: "include",
         body: JSON.stringify(formData),
       });
 

@@ -11,20 +11,28 @@ export default function Page() {
   const router = useRouter();
 
   useEffect(() => {
-    const usuario = getSession();
-    const roles = usuario?.roles;
-    if (!Array.isArray(roles)) {
-      return;
-    }
+    let active = true;
+    getSession().then((usuario) => {
+      if (!active) {
+        return;
+      }
+      const roles = usuario?.roles;
+      if (!Array.isArray(roles)) {
+        return;
+      }
 
-    const isProgramador = roles.some(
-      (role) => typeof role === "string" && role.toLowerCase() === "programador",
-    );
-    if (isProgramador) {
-      window.location.assign(programadorUrl);
-      return;
-    }
-    router.replace("/ui/DashboardEstudiantes");
+      const isProgramador = roles.some(
+        (role) => typeof role === "string" && role.toLowerCase() === "programador",
+      );
+      if (isProgramador) {
+        window.location.assign(programadorUrl);
+        return;
+      }
+      router.replace("/ui/DashboardEstudiantes");
+    });
+    return () => {
+      active = false;
+    };
   }, [router]);
 
   return (

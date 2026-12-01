@@ -44,7 +44,8 @@ export function useEstudiante() {
       try {
 
         const response = await fetch(
-          `${API_URL}/estudiantes`
+          `${API_URL}/estudiantes`,
+          { credentials: "include" }
         );
 
         if (!response.ok) {
@@ -122,6 +123,7 @@ export function useEstudiante() {
         `${API_URL}/estudiantes/${id}`,
         {
           method: "DELETE",
+          credentials: "include",
         }
       );
 

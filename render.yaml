@@ -16,21 +16,29 @@ services:
         fromDatabase:
           name: sena-db
           property: connectionString
+      - key: DB_TARGET
+        value: neon
       - key: FRONTEND_URL
         sync: false
       - key: ADMIN_URL
         sync: false
+      - key: STUDENT_APP_URL
+        value: https://sena-kappa-steel.vercel.app/estudiante
       - key: JWT_SECRET
-        generateValue: true
-      - key: MAIL_HOST
         sync: false
-      - key: MAIL_PORT
+      - key: JWT_EXPIRES_IN
+        value: 1d
+      - key: SMTP_HOST
         sync: false
-      - key: MAIL_USER
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_SECURE
+        value: "false"
+      - key: SMTP_USER
         sync: false
-      - key: MAIL_PASS
+      - key: SMTP_PASSWORD
         sync: false
-      - key: MAIL_FROM
+      - key: SMTP_FROM
         sync: false
 
 databases:

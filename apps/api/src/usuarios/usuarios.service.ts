@@ -1,5 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import * as bcrypt from 'bcryptjs';
+
 import { PrismaService } from '../prisma/prisma.service';
+import { BCRYPT_ROUNDS } from '../auth/auth.constants';
 
 import { CreateUsuarioDto } from './dto/create-usuario.dto';
 import { UpdateUsuarioDto } from './dto/update-usuario.dto';
@@ -23,7 +26,7 @@ export class UsuariosService {
     return this.prisma.usuarios.create({
       data: {
         cedula: createUsuarioDto.cedula,
-        password: createUsuarioDto.password,
+        password: await bcrypt.hash(createUsuarioDto.password, BCRYPT_ROUNDS),
       },
     });
   }
@@ -108,12 +111,17 @@ export class UsuariosService {
   async update(id: number, updateUsuarioDto: UpdateUsuarioDto) {
     await this.findOne(id);
 
+    const data: UpdateUsuarioDto = { ...updateUsuarioDto };
+    if (data.password) {
+      data.password = await bcrypt.hash(data.password, BCRYPT_ROUNDS);
+    }
+
     return this.prisma.usuarios.update({
       where: {
         id,
       },
 
-      data: updateUsuarioDto,
+      data,
     });
   }
 

@@ -213,6 +213,7 @@ export default function ProgramadorDataTable({
     try {
       const response = await fetch(`${API_URL}/${config.endpoint}`, {
         cache: "no-store",
+        credentials: "include",
       });
       if (!response.ok) {
         throw new Error(
@@ -275,7 +276,7 @@ export default function ProgramadorDataTable({
     try {
       const response = await fetch(
         `${API_URL}/${config.endpoint}/${row.id}`,
-        { method: "DELETE" },
+        { method: "DELETE", credentials: "include" },
       );
       if (!response.ok) {
         throw new Error(

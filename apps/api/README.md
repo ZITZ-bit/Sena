@@ -43,11 +43,13 @@ SMTP_SECURE=false
 SMTP_USER=
 SMTP_PASSWORD=
 SMTP_FROM=
-STUDENT_APP_URL=http://localhost:3003
+STUDENT_APP_URL=http://localhost:3005/estudiante
 ```
 
 `SMTP_USER` and `SMTP_PASSWORD` must either both be set or both be omitted.
-`SMTP_FROM` is the sender address. Activation links expire after 24 hours and
+`SMTP_FROM` is the sender address. `STUDENT_APP_URL` must include the student
+app basePath (for example `/estudiante`) so the activation link is generated as
+`<STUDENT_APP_URL>/ui/ActivarCuenta`. Activation links expire after 24 hours and
 can only be used once.
 
 Apply the Prisma migration before starting the API:

@@ -15,7 +15,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [usuario, setUsuario] = useState<AuthUser | null>(null);
 
   useEffect(() => {
-    setUsuario(getSession());
+    let active = true;
+    getSession().then((usuario) => {
+      if (active) {
+        setUsuario(usuario);
+      }
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   return (

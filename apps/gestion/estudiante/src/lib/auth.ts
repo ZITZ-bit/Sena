@@ -53,6 +53,7 @@ export async function login(cedula: string, password: string): Promise<AuthRespo
       headers: {
         "Content-Type": "application/json",
       },
+      credentials: "include",
       body: JSON.stringify({
         cedula,
         password,

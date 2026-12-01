@@ -12,7 +12,9 @@ import { EstudiantesService } from './estudiantes.service';
 
 import { CreateEstudianteDto } from './dto/create-estudiante.dto';
 import { UpdateEstudianteDto } from './dto/update-estudiante.dto';
+import { Roles } from '../auth/roles.decorator';
 
+@Roles('Administrador', 'Programador')
 @Controller('estudiantes')
 export class EstudiantesController {
   constructor(private readonly estudiantesService: EstudiantesService) {}

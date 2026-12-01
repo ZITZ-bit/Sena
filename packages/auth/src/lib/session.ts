@@ -1,63 +1,53 @@
 import type { AuthUser } from "./auth.types";
 
-const SESSION_COOKIE = "sena_session";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
+const LEGACY_COOKIE = "sena_session";
 const LOGOUT_COOKIE = "sena_logged_out";
-const SESSION_MAX_AGE = 60 * 60 * 24 * 365;
 
-function cookieDomain(): string {
-  const domain = process.env.NEXT_PUBLIC_SESSION_COOKIE_DOMAIN;
-  return domain ? `; Domain=${domain}` : "";
-}
-
-export function saveSession(user: AuthUser): void {
-  const value = encodeURIComponent(JSON.stringify(user));
-  document.cookie = `${SESSION_COOKIE}=${value}; Path=/; Max-Age=${SESSION_MAX_AGE}; SameSite=Lax${cookieDomain()}`;
-  document.cookie = `${LOGOUT_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax${cookieDomain()}`;
-}
-
-export function getSession(): AuthUser | null {
-  const savedCookie = document.cookie
-    .split("; ")
-    .find((cookie) => cookie.startsWith(`${SESSION_COOKIE}=`))
-    ?.slice(SESSION_COOKIE.length + 1);
-
-  if (savedCookie) {
-    try {
-      const parsed: unknown = JSON.parse(decodeURIComponent(savedCookie));
-      if (typeof parsed === "object" && parsed !== null) {
-        return parsed as AuthUser;
-      }
-    } catch {
-      clearSession();
+/**
+ * La sesión vive en una cookie HttpOnly emitida por el backend (JWT).
+ * El frontend ya no guarda tokens ni datos de sesión en localStorage.
+ */
+export async function getSession(): Promise<AuthUser | null> {
+  try {
+    const response = await fetch(`${API_URL}/auth/me`, {
+      credentials: "include",
+      cache: "no-store",
+    });
+    if (!response.ok) {
       return null;
     }
-  }
-
-  if (
-    document.cookie
-      .split("; ")
-      .some((cookie) => cookie.startsWith(`${LOGOUT_COOKIE}=`))
-  ) {
-    return null;
-  }
-
-  try {
-    const savedLocal = localStorage.getItem("usuario");
-    if (savedLocal) {
-      const parsed: unknown = JSON.parse(savedLocal);
-      if (typeof parsed === "object" && parsed !== null) {
-        saveSession(parsed as AuthUser);
-        return parsed as AuthUser;
+    const data: unknown = await response.json();
+    if (typeof data === "object" && data !== null && "usuario" in data) {
+      const usuario = (data as { usuario?: unknown }).usuario;
+      if (typeof usuario === "object" && usuario !== null) {
+        return usuario as AuthUser;
       }
     }
+    return null;
   } catch {
     return null;
   }
-
-  return null;
 }
 
-export function clearSession(): void {
-  document.cookie = `${SESSION_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax${cookieDomain()}`;
-  document.cookie = `${LOGOUT_COOKIE}=1; Path=/; Max-Age=${SESSION_MAX_AGE}; SameSite=Lax${cookieDomain()}`;
+/**
+ * Compatibilidad: la cookie HttpOnly la establece el servidor al autenticar.
+ * Se mantiene como no-op para no romper importaciones existentes.
+ */
+export function saveSession(_user: AuthUser): void {
+  /* no-op: el backend establece la cookie de sesión */
+}
+
+export async function clearSession(): Promise<void> {
+  try {
+    await fetch(`${API_URL}/auth/logout`, {
+      method: "POST",
+      credentials: "include",
+      keepalive: true,
+    });
+  } catch {
+    /* ignore */
+  }
+  document.cookie = `${LEGACY_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`;
+  document.cookie = `${LOGOUT_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`;
 }
