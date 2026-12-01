@@ -6,6 +6,7 @@ import {
   activateAccount,
   getActivationDetails,
 } from "@/lib/auth";
+import { loginUrl } from "@/lib/urls";
 
 export default function ActivationContent() {
   const searchParams = useSearchParams();
@@ -14,6 +15,7 @@ export default function ActivationContent() {
   return (
     <AccountActivationPage
       token={token}
+      loginUrl={loginUrl}
       onLoadAccount={getActivationDetails}
       onActivate={activateAccount}
     />

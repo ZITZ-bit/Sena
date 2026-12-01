@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 import { getSession, LoginPage, saveSession } from "@sena/auth";
 import { login } from "@/lib/auth";
+import { programadorUrl } from "@/lib/urls";
 
 export default function Page() {
   const router = useRouter();
@@ -20,10 +21,7 @@ export default function Page() {
       (role) => typeof role === "string" && role.toLowerCase() === "programador",
     );
     if (isProgramador) {
-      window.location.assign(
-        process.env.NEXT_PUBLIC_PROGRAMADOR_URL ||
-          "http://localhost:3003/programador",
-      );
+      window.location.assign(programadorUrl);
       return;
     }
     router.replace("/ui/DashboardEstudiantes");
@@ -50,10 +48,7 @@ export default function Page() {
 
         setTimeout(() => {
           if (isProgramador) {
-            window.location.assign(
-              process.env.NEXT_PUBLIC_PROGRAMADOR_URL ||
-                "http://localhost:3003/programador",
-            );
+            window.location.assign(programadorUrl);
             return;
           }
           router.push("/ui/DashboardEstudiantes");

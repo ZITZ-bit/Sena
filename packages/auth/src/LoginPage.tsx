@@ -23,7 +23,7 @@ export default function LoginPage({ onLogin, onSuccess, onError, className }: Lo
 
   return (
     <main className={`login-container ${className || ""}`}>
-      <a className="back-to-portal" href="http://localhost:3001">
+      <a className="back-to-portal" href={process.env.NEXT_PUBLIC_WEB_URL || "http://localhost:3001"}>
         <span aria-hidden="true">←</span>
         Volver
       </a>

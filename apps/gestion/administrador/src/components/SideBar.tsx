@@ -2,15 +2,11 @@
 
 import { clearSession } from "@sena/auth";
 import { useSideBar } from "@/hooks/Global/useSidebar";
+import { loginUrl, webUrl } from "@/lib/urls";
 
 interface SideBarProps {
   onSelect: (section: string) => void;
 }
-
-const portalUrl =
-  process.env.NEXT_PUBLIC_WEB_URL || "http://localhost:3001";
-const loginUrl =
-  process.env.NEXT_PUBLIC_LOGIN_URL || "http://localhost:3005";
 
 function SideBar({onSelect}: SideBarProps) {
 
@@ -63,7 +59,7 @@ function SideBar({onSelect}: SideBarProps) {
         <section className="absolute bottom-0 left-0 w-full border-t border-[#717997]">
 
           <a
-            href={portalUrl}
+            href={webUrl}
             title="Volver al portal"
             className="flex items-center gap-4 h-14 px-7 w-full hover:bg-[#707897] transition-all duration-300"
           >

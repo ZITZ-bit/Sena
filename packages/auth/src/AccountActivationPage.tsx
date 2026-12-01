@@ -11,12 +11,14 @@ export interface AccountActivationDetails {
 
 export interface AccountActivationPageProps {
   token: string;
+  loginUrl?: string;
   onLoadAccount: (token: string) => Promise<AccountActivationDetails>;
   onActivate: (token: string, password: string) => Promise<void>;
 }
 
 export default function AccountActivationPage({
   token,
+  loginUrl = process.env.NEXT_PUBLIC_LOGIN_URL || "/",
   onLoadAccount,
   onActivate,
 }: AccountActivationPageProps) {
@@ -68,11 +70,11 @@ export default function AccountActivationPage({
     }
 
     const timeoutId = window.setTimeout(() => {
-      window.location.assign("/");
+      window.location.assign(loginUrl);
     }, 1800);
 
     return () => window.clearTimeout(timeoutId);
-  }, [success]);
+  }, [success, loginUrl]);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -97,7 +99,7 @@ export default function AccountActivationPage({
 
   return (
     <main className="login-container activation-page">
-      <a className="back-to-portal" href="http://localhost:3001">
+      <a className="back-to-portal" href={process.env.NEXT_PUBLIC_WEB_URL || "http://localhost:3001"}>
         <span aria-hidden="true">←</span>
         Volver
       </a>
@@ -194,7 +196,7 @@ export default function AccountActivationPage({
           ) : null}
 
           {success && (
-            <a className="activation-login-link" href="/">
+            <a className="activation-login-link" href={loginUrl}>
               Ir al inicio de sesión <span aria-hidden="true">↗</span>
             </a>
           )}

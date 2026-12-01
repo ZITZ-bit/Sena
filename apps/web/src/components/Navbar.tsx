@@ -3,6 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 
+import { loginUrl } from "@/lib/urls";
+
 const links = [
   { label: "Inicio", href: "#" },
   { label: "La institución", href: "#oferta-academica" },
@@ -51,7 +53,7 @@ export default function Navbar() {
           ))}
           <a
             className="rounded-full bg-[#163758] px-5 py-3 text-[13px] font-bold text-white transition-colors hover:bg-[#bd8320]"
-            href="http://localhost:3005"
+            href={loginUrl}
           >
             Sistema académico <span aria-hidden="true">↗</span>
           </a>
@@ -92,7 +94,7 @@ export default function Navbar() {
           ))}
           <a
             className="mt-3 rounded-full bg-[#163758] px-5 py-3 text-center text-sm font-bold text-white"
-            href="http://localhost:3005"
+            href={loginUrl}
             onClick={() => setMenuOpen(false)}
           >
             Sistema académico <span aria-hidden="true">↗</span>

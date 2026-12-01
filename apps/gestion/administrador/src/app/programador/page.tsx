@@ -4,9 +4,7 @@ import { useState } from "react";
 import { clearSession } from "@sena/auth";
 import { NavbarProgramador } from "@sena/programador";
 import ProgramadorDataTable from "./EstudiantesTable";
-
-const loginUrl =
-  process.env.NEXT_PUBLIC_LOGIN_URL || "http://localhost:3005";
+import { loginUrl } from "@/lib/urls";
 
 export default function ProgramadorPage() {
   const [activeSection, setActiveSection] = useState("Estudiantes");
