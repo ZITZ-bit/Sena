@@ -69,8 +69,8 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
       {
         connectionString,
         max: 5,
-        idleTimeoutMillis: 30_000,
-        connectionTimeoutMillis: 10_000,
+        idleTimeoutMillis: 0,
+        connectionTimeoutMillis: 0,
         keepAlive: true,
         keepAliveInitialDelayMillis: 30_000,
       },
