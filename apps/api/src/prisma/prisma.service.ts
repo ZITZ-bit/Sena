@@ -32,6 +32,8 @@ export class PrismaService
         max: 5,
         idleTimeoutMillis: 30_000,
         connectionTimeoutMillis: 10_000,
+        keepAlive: true,
+        keepAliveInitialDelayMillis: 30_000,
       },
       {
         onPoolError: (err) => {
@@ -46,6 +48,42 @@ export class PrismaService
     super({
       adapter,
     });
+  }
+
+  private isConnectionError(err: unknown): boolean {
+    const message = err instanceof Error ? err.message : '';
+    const code =
+      err instanceof Error && 'code' in err
+        ? (err as { code?: string }).code
+        : undefined;
+    return (
+      code === 'P1017' ||
+      message.includes('ConnectionClosed') ||
+      message.includes('Connection terminated') ||
+      message.includes('ECONNRESET') ||
+      message.includes('timeout') ||
+      message.includes('connection timeout')
+    );
+  }
+
+  async withRetry<T>(fn: () => Promise<T>, maxRetries = 3): Promise<T> {
+    let lastError: unknown;
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+      try {
+        return await fn();
+      } catch (err) {
+        lastError = err;
+        if (!this.isConnectionError(err)) {
+          throw err;
+        }
+        if (attempt === maxRetries) {
+          break;
+        }
+        const waitMs = Math.min(1000 * 2 ** attempt, 10_000);
+        await new Promise((resolve) => setTimeout(resolve, waitMs));
+      }
+    }
+    throw lastError;
   }
 
   async onModuleInit() {

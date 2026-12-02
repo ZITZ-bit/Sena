@@ -54,7 +54,7 @@
 .login-image {
     position: relative;
     overflow: hidden;
-    background: #122e4c url("/login-campus.jpg") center/cover no-repeat;
+    background: #122e4c url("/estudiante/login-campus.jpg") center/cover no-repeat;
 }
 
 .login-overlay {
