@@ -100,8 +100,8 @@ export class UsuariosService {
 
   // Buscar por cédula (LOGIN)
   async findByCedula(cedula: string) {
-    return this.prisma.withRetry(() =>
-      this.prisma.usuarios.findUnique({
+    return this.prisma.withFailover((client) =>
+      client.usuarios.findUnique({
         where: {
           cedula,
         },
