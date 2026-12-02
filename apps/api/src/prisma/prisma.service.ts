@@ -26,9 +26,22 @@ export class PrismaService
       );
     }
 
-    const adapter = new PrismaPg({
-      connectionString,
-    });
+    const adapter = new PrismaPg(
+      {
+        connectionString,
+        max: 5,
+        idleTimeoutMillis: 30_000,
+        connectionTimeoutMillis: 10_000,
+      },
+      {
+        onPoolError: (err) => {
+          console.error('[Prisma] Pool error:', err.message);
+        },
+        onConnectionError: (err) => {
+          console.error('[Prisma] Connection error:', err.message);
+        },
+      },
+    );
 
     super({
       adapter,
@@ -36,7 +49,18 @@ export class PrismaService
   }
 
   async onModuleInit() {
-    await this.$connect();
+    let lastError: unknown;
+    for (let attempt = 1; attempt <= 5; attempt++) {
+      try {
+        await this.$connect();
+        return;
+      } catch (err) {
+        lastError = err;
+        const waitMs = Math.min(1000 * 2 ** attempt, 10_000);
+        await new Promise((resolve) => setTimeout(resolve, waitMs));
+      }
+    }
+    throw lastError;
   }
 
   async onModuleDestroy() {
