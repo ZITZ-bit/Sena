@@ -26,29 +26,29 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
   private recoveryInterval: NodeJS.Timeout | null = null;
 
   constructor() {
-    const isDev = process.env.NODE_ENV === 'development';
-
-    let primaryUrl: string;
-    let fallbackUrl: string | null = null;
-
-    if (isDev) {
-      // Desarrollo: principal = local (DATABASE_URL), fallback = Neon (DATABASE_FALLBACK_URL)
-      primaryUrl = (process.env.DATABASE_URL ||
-        process.env.DATABASE_URL_LOCAL) as string;
-      fallbackUrl = process.env.DATABASE_FALLBACK_URL ?? null;
-    } else {
-      // Producción: principal = Neon (DATABASE_URL), fallback = endpoint alternativo (DATABASE_FALLBACK_URL)
-      primaryUrl = process.env.DATABASE_URL as string;
-      fallbackUrl = process.env.DATABASE_FALLBACK_URL ?? null;
-    }
+    const dbTarget =
+      process.env.DB_TARGET ??
+      (process.env.NODE_ENV === 'development' ? 'local' : 'neon');
+    const primaryUrl =
+      dbTarget === 'local'
+        ? process.env.DATABASE_URL_LOCAL
+        : dbTarget === 'neon'
+          ? process.env.DATABASE_URL
+          : undefined;
+    const fallbackUrl = process.env.DATABASE_FALLBACK_URL ?? null;
 
     if (!primaryUrl || typeof primaryUrl !== 'string') {
       throw new Error(
-        'DATABASE_URL no está definida o no es una cadena válida',
+        dbTarget === 'local'
+          ? 'DB_TARGET=local requiere DATABASE_URL_LOCAL'
+          : dbTarget === 'neon'
+            ? 'DB_TARGET=neon requiere DATABASE_URL'
+            : `DB_TARGET inválido: "${dbTarget}". Use "local" o "neon".`,
       );
     }
 
     this.primaryClient = this.createClient(primaryUrl, 'principal');
+    logger.log(`Base de datos principal seleccionada: ${dbTarget}`);
 
     if (fallbackUrl && fallbackUrl !== primaryUrl) {
       this.fallbackClient = this.createClient(fallbackUrl, 'fallback');
@@ -69,8 +69,8 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
       {
         connectionString,
         max: 5,
-        idleTimeoutMillis: 0,
-        connectionTimeoutMillis: 0,
+        idleTimeoutMillis: 30_000,
+        connectionTimeoutMillis: 10_000,
         keepAlive: true,
         keepAliveInitialDelayMillis: 30_000,
       },

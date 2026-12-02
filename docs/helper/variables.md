@@ -1,3 +1,12 @@
+# Desarrollo local
+
+DB_TARGET = local
+DATABASE_URL_LOCAL = <URL de PostgreSQL local>
+JWT_SECRET = <clave aleatoria generada con openssl rand -base64 32>
+
+La API local carga estas variables desde `apps/api/prisma/.env`. No reutilices
+la clave local en producción; configura `JWT_SECRET` directamente en Render.
+
 # Vercel
 
 NEXT_PUBLIC_API_URL = https://sena-mn5s.onrender.com
