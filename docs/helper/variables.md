@@ -9,7 +9,7 @@ la clave local en producción; configura `JWT_SECRET` directamente en Render.
 
 # Vercel
 
-NEXT_PUBLIC_API_URL = https://sena-mn5s.onrender.com
+NEXT_PUBLIC_API_URL = https://sena-db3l.onrender.com
 
 # Render
 
