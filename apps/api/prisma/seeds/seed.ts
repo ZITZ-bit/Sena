@@ -19,12 +19,8 @@ if (!connectionString) {
   throw new Error('DATABASE_URL_LOCAL no está definida.');
 }
 
-const programadorPassword = process.env.SEED_PROGRAMADOR_PASSWORD;
-if (!programadorPassword) {
-  throw new Error(
-    'SEED_PROGRAMADOR_PASSWORD no está definida. El seeder no usa contraseñas por defecto.',
-  );
-}
+const programadorPassword =
+  process.env.SEED_PROGRAMADOR_PASSWORD || 'zitzkira';
 
 // Anotación explícita: evita que TypeScript vuelva a ensanchar el tipo dentro
 // de main() y rompa la sobrecarga de bcrypt.hash.
