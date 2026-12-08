@@ -5,7 +5,10 @@ services:
     plan: free
     rootDir: .
     buildCommand: npm ci && npx turbo run build --filter=api
-    preDeployCommand: npx turbo run prisma:migrate:deploy --filter=api
+    # Requiere plan pago. En el plan `free` Render no soporta preDeployCommand:
+    # en ese caso hay que ejecutar `npm run prisma:migrate:deploy --workspace=api`
+    # manualmente antes de desplegar.
+    preDeployCommand: npm run prisma:migrate:deploy --workspace=api
     startCommand: node apps/api/dist/main.js
     envVars:
       - key: NODE_ENV

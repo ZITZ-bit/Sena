@@ -17,6 +17,11 @@
     },
     "test": {
       "dependsOn": ["^build"]
+    },
+    "prisma:migrate:deploy": {
+      "cache": false,
+      "env": ["DB_TARGET"],
+      "passThroughEnv": ["DATABASE_URL", "DATABASE_URL_LOCAL"]
     }
   }
 }

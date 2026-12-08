@@ -16,7 +16,7 @@ prisma/
 ├── schema.prisma
 ├── prisma.config.ts
 └── migrations/
-    └── global/
+    └── 20260921000000_init/
 ```
 
 Por esta razón, los comandos de Prisma deben ejecutarse indicando explícitamente:
@@ -60,8 +60,17 @@ Por ejemplo:
 ```text
 prisma/
 └── migrations/
-    └── global/
+    ├── 20260921000000_init/
+    ├── 20261110210000_student_account_activation/
+    └── 20261110220000_programador_nombre/
 ```
+
+> **Orden importa:** Prisma aplica las carpetas en orden lexicográfico. La
+> migración base debe tener un prefijo numérico anterior al resto (por eso
+> `20260921000000_init` y no `global/`). Si renombras una migración que ya está
+> aplicada en una base existente, primero debes marcarla con
+> `prisma migrate resolve --applied <nombre>`; si no, Prisma intentará aplicarla
+> otra vez.
 
 Después de ejecutar el comando debería aparecer algo indicando que la migración fue aplicada correctamente.
 
@@ -155,7 +164,7 @@ Si un comando de Prisma da problemas relacionados con la configuración, primero
 Para consultar directamente las tablas existentes en la base de datos:
 
 ```bash
-PGPASSWORD=zitzkira psql -h localhost -U postgres -d sena -Atc \
+PGPASSWORD=<TU_PASSWORD> psql -h localhost -U postgres -d sena -Atc \
 "SELECT tablename FROM pg_catalog.pg_tables
 WHERE schemaname = 'public' ORDER BY tablename;"
 ```
@@ -188,7 +197,7 @@ Esto permite comprobar **qué tablas existen realmente en PostgreSQL**, independ
 Si quieres inspeccionar una tabla concreta desde `psql`:
 
 ```bash
-PGPASSWORD=zitzkira psql -h localhost -U postgres -d sena
+PGPASSWORD=<TU_PASSWORD> psql -h localhost -U postgres -d sena
 ```
 
 Una vez dentro:
@@ -264,7 +273,7 @@ npx prisma generate --config prisma/prisma.config.ts
 ### ④ Comprobar tablas
 
 ```bash
-PGPASSWORD=zitzkira psql -h localhost -U postgres -d sena -Atc \
+PGPASSWORD=<TU_PASSWORD> psql -h localhost -U postgres -d sena -Atc \
 "SELECT tablename FROM pg_catalog.pg_tables
 WHERE schemaname = 'public' ORDER BY tablename;"
 ```
@@ -286,7 +295,7 @@ npx prisma migrate status --config prisma/prisma.config.ts
 npx prisma generate --config prisma/prisma.config.ts
 
 # Ver tablas de PostgreSQL
-PGPASSWORD=zitzkira psql -h localhost -U postgres -d sena -Atc \
+PGPASSWORD=<TU_PASSWORD> psql -h localhost -U postgres -d sena -Atc \
 "SELECT tablename FROM pg_catalog.pg_tables
 WHERE schemaname = 'public' ORDER BY tablename;"
 ```
@@ -297,6 +306,7 @@ WHERE schemaname = 'public' ORDER BY tablename;"
 
 Esa es probablemente la parte que más fácil se te va a olvidar. 😭
 
-Y **ojo con la contraseña**: como la documentación contiene `PGPASSWORD=zitzkira`, si vas a compartirla con alguien o subirla a GitHub, conviene reemplazarla por un marcador como `<TU_PASSWORD>`.
+Y **ojo con la contraseña**: nunca escribas la contraseña real en este
+documento ni en el repositorio. Usa siempre el marcador `<TU_PASSWORD>`.
 
 Si quieres, también puedo convertir esto en un **`README.md` bonito para meterlo directamente en tu proyecto**.

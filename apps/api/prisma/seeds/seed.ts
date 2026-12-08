@@ -1,7 +1,10 @@
 import { config } from 'dotenv';
 import { join } from 'node:path';
+import * as bcrypt from 'bcryptjs';
 import { PrismaClient } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
+
+import { BCRYPT_ROUNDS } from '../../src/auth/auth.constants';
 
 config({ path: join(process.cwd(), 'prisma', '.env') });
 
@@ -16,11 +19,24 @@ if (!connectionString) {
   throw new Error('DATABASE_URL_LOCAL no está definida.');
 }
 
+const programadorPassword = process.env.SEED_PROGRAMADOR_PASSWORD;
+if (!programadorPassword) {
+  throw new Error(
+    'SEED_PROGRAMADOR_PASSWORD no está definida. El seeder no usa contraseñas por defecto.',
+  );
+}
+
+// Anotación explícita: evita que TypeScript vuelva a ensanchar el tipo dentro
+// de main() y rompa la sobrecarga de bcrypt.hash.
+const seedPassword: string = programadorPassword;
+
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString }),
 });
 
 async function main() {
+  const passwordHash = await bcrypt.hash(seedPassword, BCRYPT_ROUNDS);
+
   const { usuario, rol } = await prisma.$transaction(async (tx) => {
     const rol = await tx.roles.upsert({
       where: { nombre: 'Programador' },
@@ -35,13 +51,13 @@ async function main() {
       where: { cedula: '32074312' },
       update: {
         nombre: 'ZITZ',
-        password: 'zitzkira',
+        password: passwordHash,
         estado: true,
       },
       create: {
         nombre: 'ZITZ',
         cedula: '32074312',
-        password: 'zitzkira',
+        password: passwordHash,
         estado: true,
       },
     });
