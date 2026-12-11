@@ -12,9 +12,17 @@ function SideBar({onSelect}: SideBarProps) {
 
   const { open, menuItems, toggleSideBar } = useSideBar();
 
-  const logout = () => {
-    clearSession();
-    window.location.assign(loginUrl);
+  const logout = async () => {
+    try {
+      await clearSession();
+      window.location.assign(loginUrl);
+    } catch (error) {
+      window.alert(
+        error instanceof Error
+          ? error.message
+          : "No se pudo cerrar la sesión.",
+      );
+    }
   };
 
   return (

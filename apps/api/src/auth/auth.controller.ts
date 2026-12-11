@@ -34,6 +34,7 @@ export class AuthController {
     return this.authService.me(userId);
   }
 
+  @Public()
   @Post('logout')
   logout(@Res({ passthrough: true }) res: Response) {
     return this.authService.logout(res);

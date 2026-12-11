@@ -39,14 +39,12 @@ export function saveSession(_user: AuthUser): void {
 }
 
 export async function clearSession(): Promise<void> {
-  try {
-    await fetch(`${API_URL}/auth/logout`, {
-      method: "POST",
-      credentials: "include",
-      keepalive: true,
-    });
-  } catch {
-    /* ignore */
+  const response = await fetch(`${API_URL}/auth/logout`, {
+    method: "POST",
+    credentials: "include",
+  });
+  if (!response.ok) {
+    throw new Error("No se pudo cerrar la sesión. Inténtalo nuevamente.");
   }
   document.cookie = `${LEGACY_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`;
   document.cookie = `${LOGOUT_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`;

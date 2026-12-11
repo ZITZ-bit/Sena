@@ -12,9 +12,17 @@ const portalUrl =
   process.env.NEXT_PUBLIC_WEB_URL || "http://localhost:3001";
 
 function NavBar({ onSelect }: NavbarProps ) {
-  const logout = () => {
-    clearSession();
-    window.location.assign(loginUrl);
+  const logout = async () => {
+    try {
+      await clearSession();
+      window.location.assign(loginUrl);
+    } catch (error) {
+      window.alert(
+        error instanceof Error
+          ? error.message
+          : "No se pudo cerrar la sesión.",
+      );
+    }
   };
 
   return (

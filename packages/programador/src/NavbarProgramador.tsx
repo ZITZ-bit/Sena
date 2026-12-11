@@ -10,7 +10,7 @@ export interface ProgramadorSection {
 export interface NavbarProgramadorProps {
   activeSection?: string;
   onSelect: (section: string) => void;
-  onLogout?: () => void;
+  onLogout?: () => void | Promise<void>;
 }
 
 const portalUrl =
@@ -198,7 +198,7 @@ export default function NavbarProgramador({
           {onLogout && (
             <button
               className="cursor-pointer rounded-lg px-3 py-2 text-sm font-semibold text-slate-200 transition-colors hover:bg-red-400/15 hover:text-white"
-              onClick={onLogout}
+              onClick={() => void onLogout()}
               type="button"
             >
               Cerrar sesión
@@ -264,7 +264,7 @@ export default function NavbarProgramador({
             {onLogout && (
               <button
                 className="cursor-pointer rounded-lg px-3 py-2 text-sm font-semibold text-slate-200 hover:bg-red-400/15"
-                onClick={onLogout}
+                onClick={() => void onLogout()}
                 type="button"
               >
                 Cerrar sesión
