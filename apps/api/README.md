@@ -52,6 +52,28 @@ app basePath (for example `/estudiante`) so the activation link is generated as
 `<STUDENT_APP_URL>/ui/ActivarCuenta`. Activation links expire after 24 hours and
 can only be used once.
 
+### Demo accounts
+
+The demo-role seeder creates or updates users `10000000` (Estudiante),
+`20000000` (Profesor), and `30000000` (Administrador). It assigns roles but
+does not create student or professor profiles. Set `SEED_DEMO_PASSWORD` in
+your shell or an untracked local environment file; never commit that value.
+
+Choose the database explicitly before running it:
+
+```bash
+# Local database
+cd apps/api
+DB_TARGET=local SEED_DEMO_PASSWORD="$SEED_DEMO_PASSWORD" npm run prisma:seed:demo-roles
+
+# Neon database (only when you intend to change production data)
+DB_TARGET=neon SEED_DEMO_PASSWORD="$SEED_DEMO_PASSWORD" npm run prisma:seed:demo-roles
+```
+
+The command is idempotent and uses `DATABASE_URL_LOCAL` for `local` or
+`DATABASE_URL` for `neon`. It changes account records, so no schema migration
+is needed for these users.
+
 Apply the Prisma migration before starting the API:
 
 ```bash

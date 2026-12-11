@@ -94,7 +94,12 @@ export class AuthService {
   }
 
   logout(res: Response) {
-    res.clearCookie(JWT_COOKIE, { path: '/' });
+    res.clearCookie(JWT_COOKIE, {
+      httpOnly: true,
+      secure: isProduction(),
+      sameSite: isProduction() ? 'none' : 'lax',
+      path: '/',
+    });
     return { message: 'Sesión cerrada.' };
   }
 

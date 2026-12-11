@@ -1,11 +1,24 @@
-"use client"
+"use client";
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
 import { getSession, LoginPage, saveSession } from "@sena/auth";
 import { login } from "@/lib/auth";
-import { programadorUrl } from "@/lib/urls";
+import { adminPanelUrl } from "@/lib/urls";
+
+function isManagementRole(roles: unknown): boolean {
+  return (
+    Array.isArray(roles) &&
+    roles.some(
+      (role) =>
+        typeof role === "string" &&
+        ["programador", "administrador", "profesor"].includes(
+          role.toLowerCase(),
+        ),
+    )
+  );
+}
 
 export default function Page() {
   const router = useRouter();
@@ -16,19 +29,10 @@ export default function Page() {
       if (!active) {
         return;
       }
-      const roles = usuario?.roles;
-      if (!Array.isArray(roles)) {
+      if (!usuario || !isManagementRole(usuario.roles)) {
         return;
       }
-
-      const isProgramador = roles.some(
-        (role) => typeof role === "string" && role.toLowerCase() === "programador",
-      );
-      if (isProgramador) {
-        window.location.assign(programadorUrl);
-        return;
-      }
-      router.replace("/ui/DashboardEstudiantes");
+      window.location.assign(adminPanelUrl);
     });
     return () => {
       active = false;
@@ -50,17 +54,20 @@ export default function Page() {
           Array.isArray(roles) &&
           roles.some(
             (role) =>
-              typeof role === "string" &&
-              role.toLowerCase() === "programador",
+              typeof role === "string" && role.toLowerCase() === "programador",
           );
+        const isManagementUser = isManagementRole(roles);
 
-        setTimeout(() => {
-          if (isProgramador) {
-            window.location.assign(programadorUrl);
-            return;
-          }
-          router.push("/ui/DashboardEstudiantes");
-        }, isProgramador ? 1800 : 800);
+        setTimeout(
+          () => {
+            if (isManagementUser) {
+              window.location.assign(adminPanelUrl);
+              return;
+            }
+            router.push("/ui/DashboardEstudiantes");
+          },
+          isProgramador ? 1800 : 800,
+        );
       }}
     />
   );

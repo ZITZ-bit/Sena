@@ -8,16 +8,27 @@ import { BCRYPT_ROUNDS } from '../../src/auth/auth.constants';
 
 config({ path: join(process.cwd(), 'prisma', '.env') });
 
-if (process.env.DB_TARGET !== 'local') {
-  throw new Error(
-    'Este seeder solo se puede ejecutar con DB_TARGET=local para proteger bases remotas.',
-  );
+const seedTarget = process.env.DB_TARGET;
+if (seedTarget !== 'local' && seedTarget !== 'neon') {
+  throw new Error('DB_TARGET debe ser local o neon para ejecutar este seeder.');
 }
 
-const connectionString = process.env.DATABASE_URL_LOCAL;
+const connectionString =
+  seedTarget === 'local'
+    ? process.env.DATABASE_URL_LOCAL
+    : process.env.DATABASE_URL;
+const configuredPassword = process.env.SEED_DEMO_PASSWORD;
 if (!connectionString) {
-  throw new Error('DATABASE_URL_LOCAL no está definida.');
+  throw new Error(
+    seedTarget === 'local'
+      ? 'DATABASE_URL_LOCAL no está definida.'
+      : 'DATABASE_URL no está definida.',
+  );
 }
+if (!configuredPassword) {
+  throw new Error('SEED_DEMO_PASSWORD debe configurarse fuera del código.');
+}
+const seedPassword: string = configuredPassword;
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString }),
@@ -30,49 +41,52 @@ const demoAccounts = [
 ] as const;
 
 async function main() {
-  const passwordHash = await bcrypt.hash('zitzkira', BCRYPT_ROUNDS);
+  const passwordHash = await bcrypt.hash(seedPassword, BCRYPT_ROUNDS);
 
-  await prisma.$transaction(async (tx) => {
-    for (const account of demoAccounts) {
-      const role = await tx.roles.upsert({
-        where: { nombre: account.roleName },
-        update: {},
-        create: {
-          nombre: account.roleName,
-          descripcion: `Rol de ${account.roleName.toLowerCase()} del sistema`,
-        },
-      });
+  await prisma.$transaction(
+    async (tx) => {
+      for (const account of demoAccounts) {
+        const role = await tx.roles.upsert({
+          where: { nombre: account.roleName },
+          update: {},
+          create: {
+            nombre: account.roleName,
+            descripcion: `Rol de ${account.roleName.toLowerCase()} del sistema`,
+          },
+        });
 
-      const user = await tx.usuarios.upsert({
-        where: { cedula: account.cedula },
-        update: {
-          password: passwordHash,
-          estado: true,
-        },
-        create: {
-          cedula: account.cedula,
-          password: passwordHash,
-          estado: true,
-        },
-      });
+        const user = await tx.usuarios.upsert({
+          where: { cedula: account.cedula },
+          update: {
+            password: passwordHash,
+            estado: true,
+          },
+          create: {
+            cedula: account.cedula,
+            password: passwordHash,
+            estado: true,
+          },
+        });
 
-      await tx.usuario_roles.upsert({
-        where: {
-          usuario_id_rol_id: {
+        await tx.usuario_roles.upsert({
+          where: {
+            usuario_id_rol_id: {
+              usuario_id: user.id,
+              rol_id: role.id,
+            },
+          },
+          update: {},
+          create: {
             usuario_id: user.id,
             rol_id: role.id,
           },
-        },
-        update: {},
-        create: {
-          usuario_id: user.id,
-          rol_id: role.id,
-        },
-      });
-    }
-  });
+        });
+      }
+    },
+    { maxWait: 30_000, timeout: 60_000 },
+  );
 
-  console.log('Cuentas locales configuradas:');
+  console.log(`Cuentas configuradas en ${seedTarget}:`);
   for (const { cedula, roleName } of demoAccounts) {
     console.log(`- Cédula ${cedula}: rol ${roleName}`);
   }
@@ -80,7 +94,7 @@ async function main() {
 
 main()
   .catch((error: unknown) => {
-    console.error('Error configurando las cuentas locales:', error);
+    console.error(`Error configurando las cuentas en ${seedTarget}:`, error);
     process.exitCode = 1;
   })
   .finally(async () => {
